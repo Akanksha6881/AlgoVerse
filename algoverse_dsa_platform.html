@@ -1,0 +1,1272 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlgoVerse</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f8f7ff;--bg2:#ffffff;--bg3:#f0eeff;
+  --border:#e8e4ff;--border2:#d4ccff;
+  --text:#1a1630;--text2:#5a5478;--text3:#9490b0;
+  --blue:#4361ee;--purple:#7c3aed;--teal:#0d9488;
+  --blue-l:#eef2ff;--purple-l:#f5f0ff;--teal-l:#f0fdfa;
+  --green:#16a34a;--amber:#d97706;--red:#dc2626;
+  --radius:12px;--radius-lg:18px;--shadow:0 4px 24px rgba(67,97,238,.08);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:15px}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:.3s}
+.sidebar.collapsed{width:64px}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;flex-shrink:0}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:var(--text);white-space:nowrap;overflow:hidden}
+.logo-text span{color:var(--purple)}
+.nav{flex:1;overflow-y:auto;padding:12px 0}
+.nav-section{padding:4px 16px 4px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;overflow:hidden}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;border-radius:0;transition:.2s;color:var(--text2);font-size:14px;font-weight:500;white-space:nowrap;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:linear-gradient(90deg,var(--blue-l),var(--purple-l));color:var(--blue);border-right:3px solid var(--blue)}
+.nav-icon{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border-radius:var(--radius);cursor:pointer}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+.user-info{overflow:hidden}
+.user-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-level{font-size:11px;color:var(--text3)}
+
+.main{margin-left:240px;flex:1;transition:.3s;min-height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.page-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.streak-badge{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#fff8ed,#fff3e0);border:1px solid #fed7aa;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600;color:#c2410c}
+.btn{padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.2s;font-family:'DM Sans',sans-serif}
+.btn-primary{background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(67,97,238,.3)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-outline:hover{background:var(--bg3)}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+.page{padding:28px;display:none;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px}
+.card-sm{padding:16px}
+.glass-card{background:rgba(255,255,255,.8);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.6);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow)}
+
+/* GRID */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+
+/* STATS */
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px}
+.stat-val{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:var(--text)}
+.stat-label{font-size:12px;color:var(--text3);margin-top:2px;font-weight:500}
+.stat-change{font-size:12px;font-weight:600;margin-top:6px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-blue{background:var(--blue-l);color:var(--blue)}
+.badge-purple{background:var(--purple-l);color:var(--purple)}
+.badge-green{background:#f0fdf4;color:var(--green)}
+.badge-amber{background:#fffbeb;color:var(--amber)}
+.badge-red{background:#fef2f2;color:var(--red)}
+.badge-teal{background:var(--teal-l);color:var(--teal)}
+
+/* TAG */
+.tag{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:500;background:var(--bg3);color:var(--text2)}
+
+/* PROGRESS */
+.progress-wrap{background:var(--bg3);border-radius:20px;height:8px;overflow:hidden}
+.progress-bar{height:100%;border-radius:20px;transition:width .6s ease}
+.bar-blue{background:linear-gradient(90deg,var(--blue),var(--purple))}
+.bar-teal{background:linear-gradient(90deg,var(--teal),#06b6d4)}
+.bar-green{background:linear-gradient(90deg,var(--green),#22c55e)}
+.bar-amber{background:linear-gradient(90deg,var(--amber),#f59e0b)}
+
+/* VISUALIZER */
+.viz-canvas{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative}
+.viz-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px;background:var(--bg2);border-bottom:1px solid var(--border)}
+.viz-controls select,.viz-controls input[type=range]{border:1px solid var(--border2);border-radius:8px;padding:6px 10px;font-size:13px;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;cursor:pointer}
+.ctrl-btn{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--bg2);color:var(--text);transition:.15s}
+.ctrl-btn:hover{background:var(--bg3)}
+.ctrl-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ctrl-group{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.ctrl-group label{white-space:nowrap}
+.algo-bars{display:flex;align-items:flex-end;gap:3px;padding:20px;height:240px}
+.bar-item{flex:1;border-radius:4px 4px 0 0;transition:height .1s,background .2s;background:var(--blue);min-height:4px;cursor:default}
+.bar-item.comparing{background:var(--amber)!important}
+.bar-item.swapping{background:var(--red)!important}
+.bar-item.sorted{background:var(--teal)!important}
+.bar-item.pivot{background:var(--purple)!important}
+
+/* GRAPH VIZ */
+#graphCanvas{width:100%;height:340px;cursor:crosshair}
+.graph-tools{display:flex;gap:8px;flex-wrap:wrap}
+
+/* TREE VIZ */
+#treeCanvas{width:100%;height:320px}
+
+/* QUIZ */
+.quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;max-width:640px;margin:0 auto}
+.quiz-option{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--radius);cursor:pointer;margin-bottom:10px;transition:.2s;font-size:14px;font-weight:500}
+.quiz-option:hover{border-color:var(--blue);background:var(--blue-l)}
+.quiz-option.selected{border-color:var(--blue);background:var(--blue-l);color:var(--blue)}
+.quiz-option.correct{border-color:var(--green);background:#f0fdf4;color:var(--green)}
+.quiz-option.wrong{border-color:var(--red);background:#fef2f2;color:var(--red)}
+.opt-circle{width:28px;height:28px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.timer-ring{width:52px;height:52px;position:relative}
+.timer-ring svg{transform:rotate(-90deg)}
+
+/* PROFILE */
+.profile-banner{background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:var(--radius-lg);padding:28px;color:#fff;position:relative;overflow:hidden}
+.profile-banner::before{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;background:rgba(255,255,255,.08);border-radius:50%}
+.profile-banner::after{content:'';position:absolute;right:40px;bottom:-60px;width:120px;height:120px;background:rgba(255,255,255,.05);border-radius:50%}
+.big-avatar{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:#fff}
+
+/* DP TABLE */
+.dp-table{border-collapse:collapse;font-size:13px;width:100%}
+.dp-table td,.dp-table th{border:1px solid var(--border2);padding:8px 12px;text-align:center;min-width:40px;transition:background .3s}
+.dp-table th{background:var(--bg3);font-weight:600;font-size:12px;color:var(--text2)}
+.dp-cell-active{background:linear-gradient(135deg,var(--blue-l),var(--purple-l))!important;color:var(--blue);font-weight:700}
+.dp-cell-done{background:#f0fdf4!important;color:var(--green)}
+
+/* STRING VIZ */
+.string-chars{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}
+.s-char{width:36px;height:36px;border:2px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;transition:.3s}
+.s-char.comparing{border-color:var(--amber);background:#fffbeb;color:var(--amber)}
+.s-char.matched{border-color:var(--green);background:#f0fdf4;color:var(--green)}
+.s-char.mismatch{border-color:var(--red);background:#fef2f2;color:var(--red)}
+.s-char.pattern{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--radius);margin-bottom:6px}
+.lb-row:nth-child(1){background:linear-gradient(90deg,#fffbeb,#fff);border:1px solid #fed7aa}
+.lb-row:nth-child(2){background:linear-gradient(90deg,#f9fafb,#fff);border:1px solid #e5e7eb}
+.lb-row:nth-child(3){background:linear-gradient(90deg,#fff8f0,#fff);border:1px solid #fde68a}
+.lb-row:not(:nth-child(-n+3)){background:var(--bg2);border:1px solid var(--border)}
+.lb-rank{width:28px;font-weight:700;font-size:14px;color:var(--text2);text-align:center}
+
+/* HEATMAP */
+.heatmap{display:grid;grid-template-columns:repeat(52,1fr);gap:2px}
+.hm-cell{aspect-ratio:1;border-radius:2px}
+.hm-0{background:#f0eeff}.hm-1{background:#c4b5fd}.hm-2{background:#8b5cf6}.hm-3{background:#6d28d9}.hm-4{background:#4c1d95}
+
+/* ACHIEVEMENTS */
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px}
+.ach-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 8px;text-align:center;transition:.2s;cursor:pointer}
+.ach-item:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.ach-item.locked{opacity:.4;filter:grayscale(1)}
+.ach-icon{font-size:24px;margin-bottom:6px}
+.ach-name{font-size:11px;font-weight:600;color:var(--text2)}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--bg3);padding:4px;border-radius:var(--radius);margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text2);transition:.2s;white-space:nowrap;border:none;background:none}
+.tab.active{background:var(--bg2);color:var(--blue);box-shadow:var(--shadow)}
+
+/* COMPLEXITY */
+.complexity-box{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cplx-item{background:var(--bg3);border-radius:8px;padding:10px;text-align:center}
+.cplx-label{font-size:11px;color:var(--text3);margin-bottom:4px}
+.cplx-val{font-size:15px;font-weight:700;font-family:'Syne',sans-serif;color:var(--text)}
+
+/* LANDING */
+.hero{background:linear-gradient(135deg,#f8f7ff 0%,#eef2ff 50%,#f5f0ff 100%);border-radius:var(--radius-lg);padding:48px 40px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234361ee' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.hero h1{font-size:44px;font-weight:800;line-height:1.15;color:var(--text);position:relative}
+.hero h1 span{background:linear-gradient(90deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:17px;color:var(--text2);margin:16px 0 28px;max-width:520px;margin-left:auto;margin-right:auto;position:relative}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative}
+.btn-hero{padding:12px 24px;border-radius:24px;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:.2s;font-family:'DM Sans',sans-serif}
+.btn-hero-primary{background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff;box-shadow:0 8px 24px rgba(67,97,238,.3)}
+.btn-hero-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(67,97,238,.4)}
+.btn-hero-outline{background:rgba(255,255,255,.8);border:1.5px solid var(--border2);color:var(--text)}
+.btn-hero-outline:hover{background:#fff}
+.feature-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:28px 0}
+.feat-card{background:rgba(255,255,255,.8);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.8);border-radius:var(--radius-lg);padding:20px;text-align:center;transition:.2s;cursor:pointer}
+.feat-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(67,97,238,.12)}
+.feat-icon{font-size:28px;margin-bottom:10px}
+.feat-name{font-size:13px;font-weight:700;color:var(--text);font-family:'Syne',sans-serif}
+.feat-desc{font-size:12px;color:var(--text3);margin-top:4px}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:28px 0}
+.sstrip{text-align:center;background:var(--bg2);border-radius:var(--radius);padding:18px;border:1px solid var(--border)}
+.sstrip-val{font-size:26px;font-weight:800;font-family:'Syne',sans-serif;background:linear-gradient(90deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sstrip-label{font-size:12px;color:var(--text3);margin-top:4px;font-weight:500}
+
+/* MODALS/PANELS */
+.notif{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:12px 18px;border-radius:var(--radius);font-size:14px;font-weight:500;z-index:1000;animation:slideIn .3s ease;max-width:280px}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* CHART PLACEHOLDER */
+.chart-ph{background:linear-gradient(135deg,var(--blue-l),var(--purple-l));border-radius:var(--radius);height:160px;display:flex;align-items:center;justify-content:center;color:var(--blue);font-weight:600;font-size:14px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+.sidebar{transform:translateX(-100%)}.main{margin-left:0}
+.g4,.g3{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}
+.stat-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<h2 class="sr-only">AlgoVerse — Ultimate DSA Learning Platform with sorting, graph, tree, DP visualizers, quiz engine, and progress dashboard</h2>
+
+<div class="app">
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">AV</div>
+    <div class="logo-text">Algo<span>Verse</span></div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Main</div>
+    <button class="nav-item active" onclick="navigate('landing')">
+      <div class="nav-icon">🏠</div><span>Home</span>
+    </button>
+    <button class="nav-item" onclick="navigate('dashboard')">
+      <div class="nav-icon">📊</div><span>Dashboard</span>
+    </button>
+    <div class="nav-section" style="margin-top:8px">Visualizers</div>
+    <button class="nav-item" onclick="navigate('sorting')">
+      <div class="nav-icon">📊</div><span>Sorting</span>
+    </button>
+    <button class="nav-item" onclick="navigate('graph')">
+      <div class="nav-icon">🕸️</div><span>Graph</span>
+    </button>
+    <button class="nav-item" onclick="navigate('tree')">
+      <div class="nav-icon">🌳</div><span>Tree Traversal</span>
+    </button>
+    <button class="nav-item" onclick="navigate('dp')">
+      <div class="nav-icon">🧮</div><span>DP Solver</span>
+    </button>
+    <button class="nav-item" onclick="navigate('string')">
+      <div class="nav-icon">🔍</div><span>String Matching</span>
+    </button>
+    <div class="nav-section" style="margin-top:8px">Learn</div>
+    <button class="nav-item" onclick="navigate('quiz')">
+      <div class="nav-icon">📝</div><span>Quiz Engine</span>
+    </button>
+    <button class="nav-item" onclick="navigate('leaderboard')">
+      <div class="nav-icon">🏆</div><span>Leaderboard</span>
+    </button>
+    <div class="nav-section" style="margin-top:8px">Profile</div>
+    <button class="nav-item" onclick="navigate('profile')">
+      <div class="nav-icon">👤</div><span>My Profile</span>
+    </button>
+    <button class="nav-item" onclick="navigate('progress')">
+      <div class="nav-icon">📈</div><span>Progress</span>
+    </button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-pill" onclick="navigate('profile')">
+      <div class="avatar">AS</div>
+      <div class="user-info">
+        <div class="user-name">Arjun Sharma</div>
+        <div class="user-level">⭐ Level 12 · Pro</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main" id="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="page-title" id="pageTitle">Home</div>
+    </div>
+    <div class="topbar-right">
+      <div class="streak-badge">🔥 12-day streak</div>
+      <button class="btn btn-primary btn-sm" onclick="navigate('quiz')">Take Quiz ↗</button>
+    </div>
+  </div>
+
+  <!-- ===== LANDING PAGE ===== -->
+  <div class="page active" id="page-landing">
+    <div class="hero">
+      <h1>Learn DSA<br><span>Visually & Interactively</span></h1>
+      <p class="hero-sub">Master Data Structures & Algorithms through beautiful visualizations, real-time quizzes, and intelligent progress tracking.</p>
+      <div class="hero-btns">
+        <button class="btn-hero btn-hero-primary" onclick="navigate('sorting')">🚀 Start Visualizing</button>
+        <button class="btn-hero btn-hero-outline" onclick="navigate('quiz')">📝 Take a Quiz</button>
+        <button class="btn-hero btn-hero-outline" onclick="navigate('dashboard')">📊 Dashboard</button>
+      </div>
+    </div>
+    <div class="feature-cards">
+      <div class="feat-card" onclick="navigate('sorting')"><div class="feat-icon">⚡</div><div class="feat-name">Sorting</div><div class="feat-desc">6 algorithms with step control</div></div>
+      <div class="feat-card" onclick="navigate('graph')"><div class="feat-icon">🕸️</div><div class="feat-name">Graphs</div><div class="feat-desc">BFS, DFS, Dijkstra, A*, Kruskal</div></div>
+      <div class="feat-card" onclick="navigate('tree')"><div class="feat-icon">🌳</div><div class="feat-name">Trees</div><div class="feat-desc">BST, AVL with traversals</div></div>
+      <div class="feat-card" onclick="navigate('dp')"><div class="feat-icon">🧮</div><div class="feat-name">DP</div><div class="feat-desc">Memoization tables animated</div></div>
+      <div class="feat-card" onclick="navigate('string')"><div class="feat-icon">🔍</div><div class="feat-name">Strings</div><div class="feat-desc">KMP, Rabin-Karp, Z-Algo</div></div>
+      <div class="feat-card" onclick="navigate('quiz')"><div class="feat-icon">🧠</div><div class="feat-name">Quiz</div><div class="feat-desc">Timed MCQ with leaderboard</div></div>
+    </div>
+    <div class="stat-strip">
+      <div class="sstrip"><div class="sstrip-val">50K+</div><div class="sstrip-label">Students</div></div>
+      <div class="sstrip"><div class="sstrip-val">120+</div><div class="sstrip-label">Algorithms</div></div>
+      <div class="sstrip"><div class="sstrip-val">500+</div><div class="sstrip-label">Quiz Questions</div></div>
+      <div class="sstrip"><div class="sstrip-val">4.9★</div><div class="sstrip-label">Rating</div></div>
+    </div>
+    <div style="margin-top:20px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;margin-bottom:14px">Today's Challenge</div>
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="font-weight:600;font-size:15px">Find the Kth Largest Element in an Array</div>
+          <div style="color:var(--text3);font-size:13px;margin-top:4px">Topics: Arrays · QuickSelect · Heap &nbsp;·&nbsp; <span class="badge badge-amber">Medium</span></div>
+        </div>
+        <button class="btn btn-primary" onclick="showNotif('Daily challenge opened! Keep your streak going 🔥')">Solve Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="page" id="page-dashboard">
+    <div style="margin-bottom:20px">
+      <div style="font-size:14px;color:var(--text3)">Good morning,</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:var(--text)">Welcome back, Arjun! 👋</div>
+    </div>
+    <div class="grid g4" style="margin-bottom:20px">
+      <div class="stat-card"><div style="font-size:18px;margin-bottom:6px">🔥</div><div class="stat-val">12</div><div class="stat-label">Day Streak</div><div class="stat-change pos">↑ 3 from last week</div></div>
+      <div class="stat-card"><div style="font-size:18px;margin-bottom:6px">✅</div><div class="stat-val">248</div><div class="stat-label">Problems Solved</div><div class="stat-change pos">↑ 18 this week</div></div>
+      <div class="stat-card"><div style="font-size:18px;margin-bottom:6px">🏆</div><div class="stat-val">87%</div><div class="stat-label">Quiz Accuracy</div><div class="stat-change pos">↑ 4% this month</div></div>
+      <div class="stat-card"><div style="font-size:18px;margin-bottom:6px">⭐</div><div class="stat-val">2,840</div><div class="stat-label">XP Points</div><div class="stat-change pos">↑ 320 today</div></div>
+    </div>
+    <div class="grid g2" style="margin-bottom:20px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px">Topic Progress</div>
+          <span class="badge badge-blue">6 topics</span>
+        </div>
+        <div id="topicBars"></div>
+      </div>
+      <div class="card">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:16px">Recent Activity</div>
+        <div id="recentActivity"></div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:12px">Continue Learning</div>
+        <div id="continueItems"></div>
+      </div>
+      <div class="card">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:12px">Achievements</div>
+        <div class="ach-grid" id="achGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SORTING ===== -->
+  <div class="page" id="page-sorting">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px">Sorting Visualizer</div>
+        <div style="color:var(--text3);font-size:13px;margin-top:2px">Watch algorithms sort arrays step by step</div>
+      </div>
+      <div id="sortComplexity" class="complexity-box" style="max-width:260px"></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="viz-controls">
+        <select id="sortAlgo" onchange="updateSortComplexity()">
+          <option value="bubble">Bubble Sort</option>
+          <option value="selection">Selection Sort</option>
+          <option value="insertion">Insertion Sort</option>
+          <option value="merge">Merge Sort</option>
+          <option value="quick">Quick Sort</option>
+          <option value="heap">Heap Sort</option>
+        </select>
+        <div class="ctrl-group"><label>Size:</label><input type="range" id="sortSize" min="10" max="80" value="40" style="width:80px" oninput="this.nextElementSibling.textContent=this.value" onchange="generateSortArray()"><span id="sortSizeVal">40</span></div>
+        <div class="ctrl-group"><label>Speed:</label><input type="range" id="sortSpeed" min="1" max="10" value="5" style="width:80px" oninput="this.nextElementSibling.textContent=this.value+'x'"><span>5x</span></div>
+        <button class="ctrl-btn active" onclick="startSort()" id="sortStartBtn">▶ Run</button>
+        <button class="ctrl-btn" onclick="pauseSort()" id="sortPauseBtn">⏸ Pause</button>
+        <button class="ctrl-btn" onclick="generateSortArray()">⟳ New Array</button>
+        <button class="ctrl-btn" onclick="stepSort()" id="sortStepBtn">⏭ Step</button>
+      </div>
+      <div class="algo-bars" id="sortBars"></div>
+      <div style="padding:12px 16px;background:var(--bg3);border-top:1px solid var(--border);font-size:13px;color:var(--text2);display:flex;gap:20px;flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;background:var(--blue);border-radius:2px"></span>Default</span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;background:var(--amber);border-radius:2px"></span>Comparing</span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;background:var(--red);border-radius:2px"></span>Swapping</span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;background:var(--teal);border-radius:2px"></span>Sorted</span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;background:var(--purple);border-radius:2px"></span>Pivot</span>
+        <span id="sortStats" style="margin-left:auto;font-weight:600;color:var(--text)">Comparisons: 0 | Swaps: 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GRAPH ===== -->
+  <div class="page" id="page-graph">
+    <div style="margin-bottom:20px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px">Graph Visualizer</div>
+      <div style="color:var(--text3);font-size:13px;margin-top:2px">Click canvas to add nodes · Click two nodes to add edge</div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="viz-controls">
+        <select id="graphAlgo">
+          <option value="bfs">BFS</option>
+          <option value="dfs">DFS</option>
+          <option value="dijkstra">Dijkstra</option>
+          <option value="astar">A* Search</option>
+          <option value="kruskal">Kruskal MST</option>
+          <option value="prim">Prim MST</option>
+        </select>
+        <button class="ctrl-btn active" onclick="runGraphAlgo()">▶ Run Algorithm</button>
+        <button class="ctrl-btn" onclick="resetGraph()">⟳ Reset</button>
+        <button class="ctrl-btn" onclick="generateGraph()">⚡ Auto Generate</button>
+        <div class="ctrl-group"><label>Start:</label><input type="number" id="graphStart" value="0" style="width:50px;padding:6px 8px;border:1px solid var(--border2);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif"></div>
+        <span id="graphStatus" class="badge badge-blue">Click canvas to begin</span>
+      </div>
+      <canvas id="graphCanvas" width="1200" height="340"></canvas>
+      <div style="padding:10px 14px;background:var(--bg3);border-top:1px solid var(--border);font-size:12px;color:var(--text3)">
+        💡 Click empty area to add node · Click node then another node to add edge · Weighted edges are displayed on each connection
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TREE ===== -->
+  <div class="page" id="page-tree">
+    <div style="margin-bottom:20px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px">Tree Traversal Visualizer</div>
+      <div style="color:var(--text3);font-size:13px;margin-top:2px">Insert values and watch traversal paths illuminate</div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="viz-controls">
+        <select id="treeType"><option value="bst">BST</option><option value="avl">AVL</option><option value="binary">Binary Tree</option></select>
+        <select id="traversal" onchange="visualizeTraversal()"><option value="inorder">Inorder</option><option value="preorder">Preorder</option><option value="postorder">Postorder</option><option value="level">Level Order</option></select>
+        <div class="ctrl-group"><label>Insert:</label><input type="number" id="treeInsert" placeholder="Value" style="width:70px;padding:6px 8px;border:1px solid var(--border2);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif"></div>
+        <button class="ctrl-btn active" onclick="insertTreeNode()">+ Insert</button>
+        <button class="ctrl-btn" onclick="visualizeTraversal()">▶ Traverse</button>
+        <button class="ctrl-btn" onclick="generateBST()">⚡ Auto Generate</button>
+        <button class="ctrl-btn" onclick="clearTree()">🗑 Clear</button>
+      </div>
+      <canvas id="treeCanvas" width="1200" height="320"></canvas>
+      <div style="padding:10px 14px;background:var(--bg3);border-top:1px solid var(--border)">
+        <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px">Traversal Order:</div>
+        <div id="traversalOrder" style="font-size:14px;font-weight:600;color:var(--blue);font-family:'Syne',sans-serif;letter-spacing:.5px;min-height:22px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DP ===== -->
+  <div class="page" id="page-dp">
+    <div style="margin-bottom:20px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px">Dynamic Programming Solver</div>
+      <div style="color:var(--text3);font-size:13px;margin-top:2px">Visualize memoization tables and tabulation fills</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchDP('fib',this)">Fibonacci</button>
+      <button class="tab" onclick="switchDP('knapsack',this)">0/1 Knapsack</button>
+      <button class="tab" onclick="switchDP('lcs',this)">LCS</button>
+      <button class="tab" onclick="switchDP('coin',this)">Coin Change</button>
+      <button class="tab" onclick="switchDP('lis',this)">LIS</button>
+    </div>
+    <div id="dpContent"></div>
+  </div>
+
+  <!-- ===== STRING ===== -->
+  <div class="page" id="page-string">
+    <div style="margin-bottom:20px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px">String Matching Visualizer</div>
+      <div style="color:var(--text3);font-size:13px;margin-top:2px">Watch pattern search algorithms in action, character by character</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:20px">
+        <div style="flex:1;min-width:200px">
+          <div style="font-size:12px;font-weight:600;color:var(--text3);margin-bottom:6px">TEXT STRING</div>
+          <input type="text" id="strText" value="AABAACAADAABAABA" style="width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--bg)">
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--text3);margin-bottom:6px">PATTERN</div>
+          <input type="text" id="strPattern" value="AABA" style="width:130px;padding:9px 12px;border:1px solid var(--border2);border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--bg)">
+        </div>
+        <select id="strAlgo" style="padding:9px 12px;border:1px solid var(--border2);border-radius:8px;font-size:13px;background:var(--bg);font-family:'DM Sans',sans-serif">
+          <option value="naive">Naive</option>
+          <option value="kmp">KMP</option>
+          <option value="rk">Rabin-Karp</option>
+          <option value="z">Z Algorithm</option>
+        </select>
+        <button class="btn btn-primary" onclick="runStringMatch()">▶ Run</button>
+        <button class="btn btn-outline" onclick="resetStringMatch()">⟳ Reset</button>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="font-size:12px;font-weight:600;color:var(--text3);margin-bottom:8px">TEXT</div>
+        <div class="string-chars" id="textChars"></div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--text3);margin-bottom:8px">PATTERN (sliding)</div>
+        <div class="string-chars" id="patternChars"></div>
+      </div>
+      <div style="margin-top:16px;padding:12px;background:var(--bg3);border-radius:var(--radius);font-size:14px;min-height:44px" id="strInfo">
+        <span style="color:var(--text3)">Press Run to start visualization</span>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--text2)" id="strResults"></div>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <div class="page" id="page-quiz">
+    <div id="quizHome">
+      <div style="max-width:680px;margin:0 auto">
+        <div style="text-align:center;margin-bottom:28px">
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:26px;color:var(--text)">Quiz Engine</div>
+          <div style="color:var(--text3);font-size:14px;margin-top:6px">New questions every attempt · Timed · Instant feedback</div>
+        </div>
+        <div class="grid g3" style="margin-bottom:20px" id="quizTopics"></div>
+        <div class="card" style="text-align:center;padding:28px">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:16px">Choose Difficulty</div>
+          <div style="display:flex;gap:10px;justify-content:center;margin-bottom:20px">
+            <button class="ctrl-btn active" id="diff-easy" onclick="setDifficulty('easy')">😊 Easy</button>
+            <button class="ctrl-btn" id="diff-medium" onclick="setDifficulty('medium')">🤔 Medium</button>
+            <button class="ctrl-btn" id="diff-hard" onclick="setDifficulty('hard')">🔥 Hard</button>
+          </div>
+          <button class="btn btn-primary" style="padding:12px 32px;font-size:15px" onclick="startQuiz()">Start Quiz →</button>
+        </div>
+      </div>
+    </div>
+    <div id="quizActive" style="display:none">
+      <div class="quiz-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div>
+            <span id="quizTopicBadge" class="badge badge-blue">Arrays</span>
+            <span id="quizDiffBadge" class="badge badge-amber" style="margin-left:6px">Medium</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="font-size:13px;color:var(--text3)">Q <span id="qNum">1</span>/10</span>
+            <div class="timer-ring">
+              <svg width="52" height="52" viewBox="0 0 52 52">
+                <circle cx="26" cy="26" r="22" fill="none" stroke="#e8e4ff" stroke-width="4"/>
+                <circle id="timerCircle" cx="26" cy="26" r="22" fill="none" stroke="var(--blue)" stroke-width="4" stroke-dasharray="138" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear"/>
+              </svg>
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--text)" id="timerText">30</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-bottom:6px">
+          <div class="progress-wrap"><div class="progress-bar bar-blue" id="quizProgress" style="width:10%"></div></div>
+        </div>
+        <div style="font-size:16px;font-weight:600;line-height:1.5;margin:20px 0;color:var(--text);min-height:52px" id="quizQuestion"></div>
+        <div id="quizOptions"></div>
+        <div id="quizExplanation" style="display:none;margin-top:16px;padding:14px;background:var(--teal-l);border-radius:var(--radius);font-size:14px;border-left:3px solid var(--teal);color:var(--text2)"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
+          <span style="font-size:13px;color:var(--text3)">Score: <span id="quizScore" style="font-weight:700;color:var(--blue)">0</span></span>
+          <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">Next →</button>
+          <button class="btn btn-outline" id="skipBtn" onclick="skipQuestion()">Skip</button>
+        </div>
+      </div>
+    </div>
+    <div id="quizResult" style="display:none">
+      <div class="quiz-card" style="text-align:center">
+        <div style="font-size:48px;margin-bottom:12px" id="resultEmoji">🎉</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:28px;margin-bottom:6px" id="resultTitle">Great job!</div>
+        <div style="color:var(--text3);margin-bottom:24px" id="resultSub">You scored 8/10</div>
+        <div class="grid g3" style="margin-bottom:24px">
+          <div class="stat-card card-sm"><div class="stat-val" id="res-score">80%</div><div class="stat-label">Score</div></div>
+          <div class="stat-card card-sm"><div class="stat-val" id="res-correct">8/10</div><div class="stat-label">Correct</div></div>
+          <div class="stat-card card-sm"><div class="stat-val" id="res-xp">+240</div><div class="stat-label">XP Earned</div></div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <button class="btn btn-primary" onclick="startQuiz()">Try Again</button>
+          <button class="btn btn-outline" onclick="showPage('quizHome')">Change Topic</button>
+          <button class="btn btn-outline" onclick="navigate('leaderboard')">View Leaderboard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LEADERBOARD ===== -->
+  <div class="page" id="page-leaderboard">
+    <div class="grid g2">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;margin-bottom:16px">🏆 Top Learners</div>
+        <div id="lbList"></div>
+      </div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;margin-bottom:16px">Your Rank</div>
+        <div class="card" style="text-align:center;padding:28px">
+          <div style="font-size:48px;margin-bottom:8px">🥇</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:32px;color:var(--blue)">#42</div>
+          <div style="color:var(--text3);margin-bottom:16px">Out of 50,284 students</div>
+          <div class="progress-wrap" style="margin-bottom:8px"><div class="progress-bar bar-blue" style="width:73%"></div></div>
+          <div style="font-size:13px;color:var(--text3)">Top 0.08% — 120 XP to reach #41</div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:12px">Weekly Challenges</div>
+          <div id="weekChallenges"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE ===== -->
+  <div class="page" id="page-profile">
+    <div class="profile-banner" style="margin-bottom:20px">
+      <div style="display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;position:relative;z-index:1">
+        <div class="big-avatar">AS</div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:22px">Arjun Sharma</div>
+          <div style="font-size:13px;opacity:.8;margin-top:3px">arjun.sharma@iitdelhi.ac.in · IIT Delhi, CS 2025</div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <span style="background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600">⭐ Level 12</span>
+            <span style="background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600">🔥 12-day streak</span>
+            <span style="background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600">🏅 Pro Learner</span>
+          </div>
+        </div>
+        <button class="btn btn-outline" style="margin-left:auto;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);color:#fff" onclick="showNotif('Edit profile feature coming soon!')">✎ Edit Profile</button>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-val">248</div><div class="stat-label">Problems Solved</div></div>
+      <div class="stat-card"><div class="stat-val">87%</div><div class="stat-label">Quiz Accuracy</div></div>
+      <div class="stat-card"><div class="stat-val">2,840</div><div class="stat-label">Total XP</div></div>
+      <div class="stat-card"><div class="stat-val">47</div><div class="stat-label">Quiz Attempts</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:14px">Skill Breakdown</div>
+        <div id="skillBreakdown"></div>
+      </div>
+      <div class="card">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:14px">Achievements (14/22)</div>
+        <div class="ach-grid" id="profileAch"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROGRESS ===== -->
+  <div class="page" id="page-progress">
+    <div class="grid g4" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-val">142h</div><div class="stat-label">Time Spent</div></div>
+      <div class="stat-card"><div class="stat-val">87%</div><div class="stat-label">Accuracy</div></div>
+      <div class="stat-card"><div class="stat-val">248</div><div class="stat-label">Solved</div></div>
+      <div class="stat-card"><div class="stat-val">68%</div><div class="stat-label">Completed</div></div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:14px">Activity Heatmap (Last 52 weeks)</div>
+      <div class="heatmap" id="heatmap"></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--text3)">
+        Less <div style="display:flex;gap:3px"><div style="width:12px;height:12px;border-radius:2px;background:#f0eeff"></div><div style="width:12px;height:12px;border-radius:2px;background:#c4b5fd"></div><div style="width:12px;height:12px;border-radius:2px;background:#8b5cf6"></div><div style="width:12px;height:12px;border-radius:2px;background:#6d28d9"></div><div style="width:12px;height:12px;border-radius:2px;background:#4c1d95"></div></div> More
+      </div>
+    </div>
+    <div class="grid g2" style="margin-bottom:20px">
+      <div class="card">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:14px">Topic Completion</div>
+        <div id="progressTopics"></div>
+      </div>
+      <div class="card">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:14px">Weak vs Strong Topics</div>
+        <div id="weakStrong"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:14px">Monthly Quiz Performance</div>
+      <div style="display:flex;align-items:flex-end;gap:6px;height:120px;padding-bottom:4px">
+        <div id="perfBars" style="display:flex;align-items:flex-end;gap:6px;width:100%;height:100%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-around;font-size:11px;color:var(--text3);margin-top:6px" id="perfLabels"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notifContainer"></div>
+
+<script>
+// ===== STATE =====
+let currentPage='landing';
+let sortArray=[],sortAnimations=[],sortIdx=0,sortRunning=false,sortPaused=false;
+let sortComparisons=0,sortSwaps=0;
+let treeRoot=null,traversalNodes=[],traversalIdx=0,traversalTimer=null;
+let graphNodes=[],graphEdges=[],graphAnimIdx=0,graphPath=[];
+let quizDifficulty='medium',quizTopic='All',quizQuestions=[],quizCurrent=0,quizScore=0,quizTimer=null,quizAnswered=false,quizTimeLeft=30;
+let dpCurrent='fib';
+let strMatchTimer=null,strMatchStep=0,strMatchSteps=[];
+let selectedNodes=[];
+
+// ===== NAVIGATION =====
+const pageTitles={landing:'Home',dashboard:'Dashboard',sorting:'Sorting Visualizer',graph:'Graph Visualizer',tree:'Tree Traversal',dp:'DP Solver',string:'String Matching',quiz:'Quiz Engine',leaderboard:'Leaderboard',profile:'My Profile',progress:'Progress Report'};
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const el=document.getElementById('page-'+page);
+  if(el)el.classList.add('active');
+  currentPage=page;
+  document.getElementById('pageTitle').textContent=pageTitles[page]||page;
+  document.querySelectorAll('.nav-item').forEach(n=>{if(n.textContent.trim().toLowerCase().includes(page.split('').slice(0,4).join(''))||n.getAttribute('onclick')===`navigate('${page}')`)n.classList.add('active')});
+  if(page==='sorting'){generateSortArray();updateSortComplexity()}
+  if(page==='graph'){initGraph();generateGraph()}
+  if(page==='tree'){initTree();generateBST()}
+  if(page==='dp'){renderDP()}
+  if(page==='string'){renderStringChars()}
+  if(page==='dashboard'){renderDashboard()}
+  if(page==='leaderboard'){renderLeaderboard()}
+  if(page==='profile'){renderProfile()}
+  if(page==='progress'){renderProgress()}
+  if(page==='quiz'){renderQuizHome()}
+}
+function showPage(id){document.getElementById(id).style.display='';document.querySelectorAll('#page-quiz>div').forEach(d=>{if(d.id!==id)d.style.display='none'})}
+
+// ===== NOTIFICATIONS =====
+function showNotif(msg){const d=document.createElement('div');d.className='notif';d.textContent=msg;document.getElementById('notifContainer').appendChild(d);setTimeout(()=>d.remove(),3000)}
+
+// ===== SORTING =====
+const sortComplexities={bubble:['O(n²)','O(1)'],selection:['O(n²)','O(1)'],insertion:['O(n²)','O(1)'],merge:['O(n log n)','O(n)'],quick:['O(n log n)','O(log n)'],heap:['O(n log n)','O(1)']};
+function updateSortComplexity(){const algo=document.getElementById('sortAlgo').value;const[t,s]=sortComplexities[algo]||['—','—'];document.getElementById('sortComplexity').innerHTML=`<div class="cplx-item"><div class="cplx-label">Time</div><div class="cplx-val">${t}</div></div><div class="cplx-item"><div class="cplx-label">Space</div><div class="cplx-val">${s}</div></div>`}
+function generateSortArray(){
+  const n=parseInt(document.getElementById('sortSize').value)||40;
+  sortArray=Array.from({length:n},()=>Math.floor(Math.random()*220)+10);
+  sortAnimations=[];sortIdx=0;sortRunning=false;sortPaused=false;sortComparisons=0;sortSwaps=0;
+  renderSortBars(sortArray,[],[],[]);
+  updateSortStats();
+}
+function renderSortBars(arr,comparing=[],swapping=[],sorted=[]){
+  const c=document.getElementById('sortBars');
+  const maxH=220;const maxV=Math.max(...arr);
+  c.innerHTML=arr.map((v,i)=>{
+    let cls='bar-item';
+    if(sorted.includes(i))cls+=' sorted';
+    else if(swapping.includes(i))cls+=' swapping';
+    else if(comparing.includes(i))cls+=' comparing';
+    const h=Math.max(4,Math.round((v/maxV)*maxH));
+    return `<div class="${cls}" style="height:${h}px" title="${v}"></div>`;
+  }).join('')
+}
+function updateSortStats(){document.getElementById('sortStats').textContent=`Comparisons: ${sortComparisons} | Swaps: ${sortSwaps}`}
+function getBubbleAnimations(arr){
+  const a=[...arr],anim=[];
+  for(let i=0;i<a.length-1;i++)for(let j=0;j<a.length-i-1;j++){
+    anim.push({type:'compare',i:j,j:j+1});
+    if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];anim.push({type:'swap',i:j,j:j+1})}
+    anim.push({type:'sorted_partial',sorted:a.length-i-1})
+  }
+  return anim;
+}
+function getSelectionAnimations(arr){
+  const a=[...arr],anim=[],n=a.length;
+  for(let i=0;i<n-1;i++){let m=i;for(let j=i+1;j<n;j++){anim.push({type:'compare',i:m,j});if(a[j]<a[m])m=j}if(m!==i){[a[i],a[m]]=[a[m],a[i]];anim.push({type:'swap',i,j:m})}anim.push({type:'sorted_partial',sorted:i})}
+  return anim;
+}
+function getInsertionAnimations(arr){
+  const a=[...arr],anim=[],n=a.length;
+  for(let i=1;i<n;i++){let j=i;while(j>0&&a[j-1]>a[j]){anim.push({type:'compare',i:j-1,j});anim.push({type:'swap',i:j-1,j});[a[j-1],a[j]]=[a[j],a[j-1]];j--}}
+  return anim;
+}
+async function startSort(){
+  if(sortRunning)return;
+  sortRunning=true;sortPaused=false;
+  const algo=document.getElementById('sortAlgo').value;
+  const a=[...sortArray];
+  let anims=[];
+  if(algo==='bubble')anims=getBubbleAnimations(a);
+  else if(algo==='selection')anims=getSelectionAnimations(a);
+  else if(algo==='insertion')anims=getInsertionAnimations(a);
+  else{anims=getBubbleAnimations(a)} // fallback
+  sortAnimations=anims;sortIdx=0;
+  const cur=[...sortArray];
+  const sorted=new Set();
+  for(let idx=0;idx<anims.length;idx++){
+    if(!sortRunning)break;
+    while(sortPaused)await new Promise(r=>setTimeout(r,50));
+    const step=anims[idx];
+    const sp=parseInt(document.getElementById('sortSpeed').value)||5;
+    const delay=Math.max(10,250-sp*22);
+    if(step.type==='compare'){sortComparisons++;renderSortBars(cur,[step.i,step.j],[],[...sorted]);updateSortStats()}
+    else if(step.type==='swap'){sortSwaps++;[cur[step.i],cur[step.j]]=[cur[step.j],cur[step.i]];renderSortBars(cur,[],[step.i,step.j],[...sorted]);updateSortStats()}
+    else if(step.type==='sorted_partial'){sorted.add(step.sorted);renderSortBars(cur,[],[],[...sorted])}
+    await new Promise(r=>setTimeout(r,delay));
+  }
+  for(let i=0;i<cur.length;i++)sorted.add(i);
+  renderSortBars(cur,[],[],[...sorted]);
+  sortRunning=false;
+  showNotif('✅ Sort complete! '+sortComparisons+' comparisons, '+sortSwaps+' swaps');
+}
+function pauseSort(){sortPaused=!sortPaused;document.getElementById('sortPauseBtn').textContent=sortPaused?'▶ Resume':'⏸ Pause'}
+function stepSort(){showNotif('Step mode: use speed=1 and run')}
+
+// ===== GRAPH =====
+let graphCtx,graphMode='view';
+function initGraph(){
+  const canvas=document.getElementById('graphCanvas');
+  if(!canvas)return;
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=canvas.offsetWidth*dpr||640;canvas.height=340*dpr;
+  canvas.style.width=(canvas.width/dpr)+'px';canvas.style.height='340px';
+  graphCtx=canvas.getContext('2d');
+  graphCtx.scale(dpr,dpr);
+  canvas.onclick=handleGraphClick;
+  drawGraph();
+}
+function generateGraph(){
+  const W=document.getElementById('graphCanvas').offsetWidth||640;
+  graphNodes=[];graphEdges=[];selectedNodes=[];
+  for(let i=0;i<8;i++){graphNodes.push({id:i,x:80+Math.random()*(W-160),y:40+Math.random()*260,visited:false,inPath:false,dist:Infinity})}
+  for(let i=0;i<10;i++){const a=Math.floor(Math.random()*8),b=Math.floor(Math.random()*8);if(a!==b&&!graphEdges.find(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a)))graphEdges.push({a,b,w:Math.floor(Math.random()*9)+1,inPath:false})}
+  drawGraph();
+}
+function handleGraphClick(e){
+  const rect=e.target.getBoundingClientRect();
+  const x=e.clientX-rect.left,y=e.clientY-rect.top;
+  const hit=graphNodes.find(n=>Math.hypot(n.x-x,n.y-y)<20);
+  if(hit){
+    if(selectedNodes.length===0){selectedNodes=[hit.id];drawGraph()}
+    else if(selectedNodes.length===1&&hit.id!==selectedNodes[0]){
+      const a=selectedNodes[0],b=hit.id;
+      if(!graphEdges.find(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a)))graphEdges.push({a,b,w:Math.floor(Math.random()*9)+1,inPath:false});
+      selectedNodes=[];drawGraph();
+    }
+  }else{
+    graphNodes.push({id:graphNodes.length,x,y,visited:false,inPath:false,dist:Infinity});
+    selectedNodes=[];drawGraph();
+  }
+}
+function drawGraph(){
+  if(!graphCtx)return;
+  const W=document.getElementById('graphCanvas').offsetWidth||640;
+  graphCtx.clearRect(0,0,W,340);
+  graphEdges.forEach(e=>{
+    const a=graphNodes[e.a],b=graphNodes[e.b];if(!a||!b)return;
+    graphCtx.beginPath();graphCtx.moveTo(a.x,a.y);graphCtx.lineTo(b.x,b.y);
+    graphCtx.strokeStyle=e.inPath?'#0d9488':e.highlighted?'#f59e0b':'#d4ccff';
+    graphCtx.lineWidth=e.inPath?3:2;graphCtx.stroke();
+    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    graphCtx.fillStyle='#9490b0';graphCtx.font='11px DM Sans';graphCtx.textAlign='center';graphCtx.fillText(e.w,mx,my-4);
+  });
+  graphNodes.forEach((n,i)=>{
+    graphCtx.beginPath();graphCtx.arc(n.x,n.y,20,0,Math.PI*2);
+    graphCtx.fillStyle=n.inPath?'#4361ee':n.visited?'#7c3aed':'#fff';
+    graphCtx.strokeStyle=selectedNodes.includes(i)?'#f59e0b':n.inPath?'#4361ee':'#d4ccff';
+    graphCtx.lineWidth=selectedNodes.includes(i)?3:2;graphCtx.fill();graphCtx.stroke();
+    graphCtx.fillStyle=n.visited||n.inPath?'#fff':'#1a1630';
+    graphCtx.font='bold 13px Syne';graphCtx.textAlign='center';graphCtx.textBaseline='middle';graphCtx.fillText(i,n.x,n.y);
+    if(n.dist!==Infinity&&n.dist!==0){graphCtx.fillStyle='#4361ee';graphCtx.font='10px DM Sans';graphCtx.fillText(n.dist,n.x,n.y+28)}
+  });
+}
+async function runGraphAlgo(){
+  const algo=document.getElementById('graphAlgo').value;
+  graphNodes.forEach(n=>{n.visited=false;n.inPath=false;n.dist=Infinity});
+  graphEdges.forEach(e=>{e.inPath=false;e.highlighted=false});
+  const start=parseInt(document.getElementById('graphStart').value)||0;
+  document.getElementById('graphStatus').textContent='Running '+algo.toUpperCase()+'...';
+  document.getElementById('graphStatus').className='badge badge-amber';
+  if(algo==='bfs')await bfsGraph(start);
+  else if(algo==='dfs')await dfsGraph(start);
+  else if(algo==='dijkstra')await dijkstraGraph(start);
+  else{await bfsGraph(start)}
+  document.getElementById('graphStatus').textContent='Complete!';
+  document.getElementById('graphStatus').className='badge badge-green';
+  showNotif(algo.toUpperCase()+' visualization complete!');
+}
+async function bfsGraph(start){
+  const q=[start],visited=new Set([start]);
+  graphNodes[start].visited=true;drawGraph();
+  while(q.length){
+    const cur=q.shift();
+    graphNodes[cur].inPath=true;drawGraph();await sleep(400);
+    graphEdges.forEach(e=>{
+      const nb=e.a===cur?e.b:e.b===cur?e.a:-1;
+      if(nb>=0&&!visited.has(nb)){visited.add(nb);graphNodes[nb].visited=true;e.inPath=true;q.push(nb)}
+    });drawGraph();await sleep(200);
+  }
+}
+async function dfsGraph(start){
+  const visited=new Set();
+  async function dfs(v){if(visited.has(v))return;visited.add(v);graphNodes[v].visited=true;graphNodes[v].inPath=true;drawGraph();await sleep(350);
+    for(const e of graphEdges){const nb=e.a===v?e.b:e.b===v?e.a:-1;if(nb>=0&&!visited.has(nb)){e.inPath=true;drawGraph();await dfs(nb)}}
+  }
+  await dfs(start);
+}
+async function dijkstraGraph(start){
+  const dist=graphNodes.map((_,i)=>i===start?0:Infinity);
+  graphNodes[start].dist=0;const unvisited=new Set(graphNodes.map((_,i)=>i));
+  while(unvisited.size){
+    let u=-1;unvisited.forEach(v=>{if(u===-1||dist[v]<dist[u])u=v});
+    if(dist[u]===Infinity)break;
+    unvisited.delete(u);graphNodes[u].inPath=true;drawGraph();await sleep(400);
+    graphEdges.forEach(e=>{const nb=e.a===u?e.b:e.b===u?e.a:-1;if(nb>=0&&unvisited.has(nb)){const nd=dist[u]+e.w;if(nd<dist[nb]){dist[nb]=nd;graphNodes[nb].dist=nd;e.inPath=true}}});drawGraph();await sleep(200);
+  }
+}
+function resetGraph(){graphNodes.forEach(n=>{n.visited=false;n.inPath=false;n.dist=Infinity});graphEdges.forEach(e=>{e.inPath=false;e.highlighted=false});selectedNodes=[];drawGraph();document.getElementById('graphStatus').textContent='Reset';document.getElementById('graphStatus').className='badge badge-blue'}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+
+// ===== TREE =====
+let treeCtx;
+function initTree(){
+  const canvas=document.getElementById('treeCanvas');if(!canvas)return;
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=canvas.offsetWidth*dpr||640;canvas.height=320*dpr;
+  canvas.style.width=(canvas.width/dpr)+'px';canvas.style.height='320px';
+  treeCtx=canvas.getContext('2d');treeCtx.scale(dpr,dpr);
+}
+class TreeNode{constructor(v){this.val=v;this.left=null;this.right=null;this.x=0;this.y=0;this.highlighted=false;this.visited=false}}
+function bstInsert(root,val){if(!root)return new TreeNode(val);if(val<root.val)root.left=bstInsert(root.left,val);else if(val>root.val)root.right=bstInsert(root.right,val);return root}
+function insertTreeNode(){const v=parseInt(document.getElementById('treeInsert').value);if(isNaN(v))return;treeRoot=bstInsert(treeRoot,v);assignPositions();drawTree([]);document.getElementById('treeInsert').value='';showNotif('Inserted '+v)}
+function clearTree(){treeRoot=null;traversalNodes=[];if(treeCtx)treeCtx.clearRect(0,0,document.getElementById('treeCanvas').offsetWidth||640,320);document.getElementById('traversalOrder').textContent=''}
+function generateBST(){treeRoot=null;const vals=[50,30,70,20,40,60,80,10,25,35,45,55,65,75,85];vals.slice(0,9).forEach(v=>treeRoot=bstInsert(treeRoot,v));assignPositions();drawTree([])}
+function assignPositions(){
+  if(!treeRoot)return;
+  const W=document.getElementById('treeCanvas').offsetWidth||640;
+  function assign(node,l,r,depth){if(!node)return;node.x=(l+r)/2;node.y=30+depth*60;if(node.left)assign(node.left,l,(l+r)/2,depth+1);if(node.right)assign(node.right,(l+r)/2,r,depth+1)}
+  assign(treeRoot,0,W,0);
+}
+function drawTree(highlighted=[]){
+  if(!treeCtx)return;
+  const W=document.getElementById('treeCanvas').offsetWidth||640;
+  treeCtx.clearRect(0,0,W,320);
+  function draw(node){
+    if(!node)return;
+    if(node.left){treeCtx.beginPath();treeCtx.moveTo(node.x,node.y);treeCtx.lineTo(node.left.x,node.left.y);treeCtx.strokeStyle='#d4ccff';treeCtx.lineWidth=2;treeCtx.stroke()}
+    if(node.right){treeCtx.beginPath();treeCtx.moveTo(node.x,node.y);treeCtx.lineTo(node.right.x,node.right.y);treeCtx.strokeStyle='#d4ccff';treeCtx.lineWidth=2;treeCtx.stroke()}
+    draw(node.left);draw(node.right);
+    const hl=highlighted.includes(node.val);const vs=node.visited;
+    treeCtx.beginPath();treeCtx.arc(node.x,node.y,22,0,Math.PI*2);
+    treeCtx.fillStyle=hl?'#f59e0b':vs?'#4361ee':'#fff';
+    treeCtx.strokeStyle=hl?'#f59e0b':vs?'#4361ee':'#d4ccff';
+    treeCtx.lineWidth=2;treeCtx.fill();treeCtx.stroke();
+    treeCtx.fillStyle=(hl||vs)?'#fff':'#1a1630';
+    treeCtx.font='bold 13px Syne';treeCtx.textAlign='center';treeCtx.textBaseline='middle';treeCtx.fillText(node.val,node.x,node.y);
+  }
+  draw(treeRoot);
+}
+function getTraversalOrder(type){
+  const arr=[];
+  if(type==='inorder'){function io(n){if(!n)return;io(n.left);arr.push(n.val);io(n.right)}io(treeRoot)}
+  else if(type==='preorder'){function pre(n){if(!n)return;arr.push(n.val);pre(n.left);pre(n.right)}pre(treeRoot)}
+  else if(type==='postorder'){function post(n){if(!n)return;post(n.left);post(n.right);arr.push(n.val)}post(treeRoot)}
+  else if(type==='level'){if(treeRoot){const q=[treeRoot];while(q.length){const n=q.shift();arr.push(n.val);if(n.left)q.push(n.left);if(n.right)q.push(n.right)}}}
+  return arr;
+}
+async function visualizeTraversal(){
+  if(!treeRoot)return;
+  if(traversalTimer)clearInterval(traversalTimer);
+  const type=document.getElementById('traversal').value;
+  const order=getTraversalOrder(type);
+  document.getElementById('traversalOrder').textContent='';
+  let idx=0;
+  function resetVisited(n){if(!n)return;n.visited=false;resetVisited(n.left);resetVisited(n.right)}
+  resetVisited(treeRoot);drawTree([]);
+  traversalTimer=setInterval(()=>{
+    if(idx>=order.length){clearInterval(traversalTimer);document.getElementById('traversalOrder').textContent=order.join(' → ');return}
+    function markVisited(n,v){if(!n)return;if(n.val===v)n.visited=true;markVisited(n.left,v);markVisited(n.right,v)}
+    markVisited(treeRoot,order[idx]);
+    drawTree([order[idx]]);
+    document.getElementById('traversalOrder').textContent=order.slice(0,idx+1).join(' → ');
+    idx++;
+  },500);
+}
+
+// ===== DP =====
+function renderDP(){
+  const html={
+    fib:`<div class="grid g2" style="gap:16px"><div class="card"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:16px">Fibonacci Memoization</div>
+    <div class="ctrl-group" style="margin-bottom:14px"><label style="font-size:13px;font-weight:500">n = </label><input type="range" id="fibN" min="1" max="15" value="8" style="width:120px" oninput="document.getElementById('fibVal').textContent=this.value;animateFib(this.value)"><span id="fibVal">8</span></div>
+    <div id="fibTable"></div></div>
+    <div class="card"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:12px">Recurrence</div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.8">F(0) = 0, F(1) = 1<br>F(n) = F(n-1) + F(n-2)<br><br><span class="badge badge-blue">Time: O(n)</span> <span class="badge badge-purple">Space: O(n)</span></div>
+    <div style="margin-top:16px;padding:12px;background:var(--bg3);border-radius:8px;font-size:13px;color:var(--text2)">
+    Without memoization: <strong style="color:var(--red)">O(2ⁿ)</strong><br>With memoization: <strong style="color:var(--green)">O(n)</strong></div>
+    <div id="fibResult" style="margin-top:12px;font-size:14px;font-weight:600;color:var(--blue)"></div></div></div>`,
+    lcs:`<div class="card"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:14px">Longest Common Subsequence</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+    <input type="text" id="lcsX" value="ABCBDAB" style="padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-size:14px;width:160px;font-family:'DM Sans',sans-serif;background:var(--bg)">
+    <input type="text" id="lcsY" value="BDCABA" style="padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-size:14px;width:160px;font-family:'DM Sans',sans-serif;background:var(--bg)">
+    <button class="btn btn-primary btn-sm" onclick="animateLCS()">▶ Run LCS</button></div>
+    <div id="lcsTable" style="overflow-x:auto"></div>
+    <div id="lcsResult" style="margin-top:12px;font-size:14px;font-weight:600;color:var(--blue)"></div></div>`,
+    coin:`<div class="grid g2"><div class="card"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:14px">Coin Change (Min Coins)</div>
+    <div class="ctrl-group" style="margin-bottom:10px;flex-direction:column;align-items:flex-start;gap:8px">
+    <div><label style="font-size:13px;font-weight:500;margin-right:8px">Coins: </label><input type="text" id="coinCoins" value="1,5,6,9" style="padding:7px 10px;border:1px solid var(--border2);border-radius:7px;font-size:13px;width:140px;font-family:'DM Sans',sans-serif;background:var(--bg)"></div>
+    <div><label style="font-size:13px;font-weight:500;margin-right:8px">Amount: </label><input type="number" id="coinAmt" value="11" style="padding:7px 10px;border:1px solid var(--border2);border-radius:7px;font-size:13px;width:80px;font-family:'DM Sans',sans-serif;background:var(--bg)"></div>
+    <button class="btn btn-primary btn-sm" onclick="animateCoin()">▶ Solve</button></div>
+    <div id="coinTable" style="overflow-x:auto;margin-top:12px"></div>
+    <div id="coinResult" style="margin-top:10px;font-size:14px;font-weight:600;color:var(--blue)"></div></div>
+    <div class="card"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:12px">Recurrence</div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.9">dp[0] = 0<br>dp[i] = min(dp[i - coin] + 1)<br>for each coin ≤ i<br><br><span class="badge badge-blue">Time: O(n×m)</span><br><span class="badge badge-purple" style="margin-top:8px;display:inline-block">Space: O(n)</span></div></div></div>`,
+    knapsack:`<div class="card"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:14px">0/1 Knapsack</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px">
+    <div><label style="font-size:12px;font-weight:600;color:var(--text3);display:block;margin-bottom:5px">Capacity</label><input type="number" id="ksW" value="10" style="padding:7px 10px;border:1px solid var(--border2);border-radius:7px;font-size:13px;width:80px;font-family:'DM Sans',sans-serif;background:var(--bg)"></div>
+    <button class="btn btn-primary btn-sm" onclick="animateKnapsack()">▶ Solve</button></div>
+    <div id="ksTable" style="overflow-x:auto"></div>
+    <div id="ksResult" style="margin-top:10px;font-size:14px;font-weight:600;color:var(--blue)"></div></div>`,
+    lis:`<div class="card"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:14px">Longest Increasing Subsequence</div>
+    <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px">
+    <div><label style="font-size:12px;font-weight:600;color:var(--text3);display:block;margin-bottom:5px">Array (comma separated)</label>
+    <input type="text" id="lisArr" value="10,22,9,33,21,50,41,60,80" style="padding:7px 12px;border:1px solid var(--border2);border-radius:7px;font-size:13px;width:260px;font-family:'DM Sans',sans-serif;background:var(--bg)"></div>
+    <button class="btn btn-primary btn-sm" onclick="animateLIS()">▶ Find LIS</button></div>
+    <div id="lisViz" style="margin-bottom:14px"></div>
+    <div id="lisResult" style="font-size:14px;font-weight:600;color:var(--blue)"></div></div>`
+  };
+  document.getElementById('dpContent').innerHTML=html[dpCurrent]||html.fib;
+  if(dpCurrent==='fib')animateFib(8);
+  else if(dpCurrent==='lcs')animateLCS();
+  else if(dpCurrent==='coin')animateCoin();
+  else if(dpCurrent==='knapsack')animateKnapsack();
+  else if(dpCurrent==='lis')animateLIS();
+}
+function switchDP(name,btn){dpCurrent=name;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderDP()}
+function animateFib(n){
+  n=parseInt(n);const dp=[0,1];for(let i=2;i<=n;i++)dp[i]=dp[i-1]+dp[i-2];
+  const t=document.getElementById('fibTable');if(!t)return;
+  let h='<table class="dp-table"><tr><th>n</th>';
+  for(let i=0;i<=n;i++)h+=`<th>${i}</th>`;h+='</tr><tr><td>F(n)</td>';
+  for(let i=0;i<=n;i++)h+=`<td id="fb${i}" class="dp-cell-done">${dp[i]}</td>`;
+  h+='</tr></table>';t.innerHTML=h;
+  document.getElementById('fibResult').textContent=`F(${n}) = ${dp[n]}`;
+}
+async function animateLCS(){
+  const x=(document.getElementById('lcsX')?.value||'ABCBDAB').toUpperCase();
+  const y=(document.getElementById('lcsY')?.value||'BDCABA').toUpperCase();
+  const m=x.length,n=y.length;
+  const dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){dp[i][j]=x[i-1]===y[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1])}
+  let h='<table class="dp-table"><tr><th></th><th></th>';
+  for(const c of y)h+=`<th>${c}</th>`;h+='</tr>';
+  for(let i=0;i<=m;i++){h+=`<tr><th>${i===0?' ':x[i-1]}</th>`;for(let j=0;j<=n;j++)h+=`<td id="lc${i}_${j}" style="transition:background .3s">${dp[i][j]}</td>`;h+='</tr>'}
+  h+='</table>';
+  document.getElementById('lcsTable').innerHTML=h;
+  document.getElementById('lcsResult').textContent=`LCS Length = ${dp[m][n]}`;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const el=document.getElementById(`lc${i}_${j}`);if(el){el.className=x[i-1]===y[j-1]?'dp-cell-active':'dp-cell-done';await sleep(30)}}
+}
+async function animateCoin(){
+  const coins=(document.getElementById('coinCoins')?.value||'1,5,6,9').split(',').map(Number);
+  const amt=parseInt(document.getElementById('coinAmt')?.value||11);
+  const dp=Array(amt+1).fill(Infinity);dp[0]=0;
+  for(let i=1;i<=amt;i++)for(const c of coins)if(c<=i&&dp[i-c]+1<dp[i])dp[i]=dp[i-c]+1;
+  let h='<table class="dp-table"><tr><th>Amount</th>';
+  for(let i=0;i<=amt;i++)h+=`<th>${i}</th>`;h+='</tr><tr><td>Min Coins</td>';
+  for(let i=0;i<=amt;i++)h+=`<td id="cn${i}" style="transition:background .3s">${dp[i]===Infinity?'∞':dp[i]}</td>`;h+='</tr></table>';
+  document.getElementById('coinTable').innerHTML=h;
+  for(let i=0;i<=amt;i++){const el=document.getElementById('cn'+i);if(el){el.className=dp[i]===Infinity?'':'dp-cell-done';if(i===amt)el.className='dp-cell-active';await sleep(60)}}
+  document.getElementById('coinResult').textContent=dp[amt]===Infinity?'Not possible':'Minimum coins needed: '+dp[amt];
+}
+function animateKnapsack(){
+  const items=[{w:2,v:3},{w:3,v:4},{w:4,v:5},{w:5,v:6}];
+  const W=parseInt(document.getElementById('ksW')?.value||10);
+  const n=items.length;
+  const dp=Array.from({length:n+1},()=>Array(W+1).fill(0));
+  for(let i=1;i<=n;i++)for(let j=0;j<=W;j++){dp[i][j]=dp[i-1][j];if(items[i-1].w<=j)dp[i][j]=Math.max(dp[i][j],dp[i-1][j-items[i-1].w]+items[i-1].v)}
+  let h='<table class="dp-table"><tr><th>Item→W</th>';
+  for(let j=0;j<=W;j++)h+=`<th>${j}</th>`;h+='</tr>';
+  for(let i=0;i<=n;i++){h+=`<tr><th>${i===0?'0':i+`(w=${items[i-1].w},v=${items[i-1].v})`}</th>`;for(let j=0;j<=W;j++)h+=`<td class="${i===n&&j===W?'dp-cell-active':'dp-cell-done'}">${dp[i][j]}</td>`;h+='</tr>'}
+  document.getElementById('ksTable').innerHTML=h;
+  document.getElementById('ksResult').textContent=`Maximum value = ${dp[n][W]}`;
+}
+function animateLIS(){
+  const arr=(document.getElementById('lisArr')?.value||'10,22,9,33,21,50,41,60,80').split(',').map(Number);
+  const n=arr.length;const dp=Array(n).fill(1);
+  for(let i=1;i<n;i++)for(let j=0;j<i;j++)if(arr[j]<arr[i])dp[i]=Math.max(dp[i],dp[j]+1);
+  const maxLen=Math.max(...dp);
+  let h='<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">';
+  arr.forEach((v,i)=>h+=`<div style="text-align:center"><div style="width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border:2px solid ${dp[i]===maxLen?'var(--blue)':'var(--border2)'};background:${dp[i]===maxLen?'var(--blue-l)':'var(--bg2)'};">${v}</div><div style="font-size:11px;color:var(--text3);margin-top:3px">${dp[i]}</div></div>`);
+  h+='</div>';
+  document.getElementById('lisViz').innerHTML=h;
+  document.getElementById('lisResult').textContent=`LIS Length = ${maxLen}`;
+}
+
+// ===== STRING MATCHING =====
+function renderStringChars(){
+  const text=document.getElementById('strText')?.value||'';
+  const pattern=document.getElementById('strPattern')?.value||'';
+  const tc=document.getElementById('textChars');const pc=document.getElementById('patternChars');
+  if(!tc||!pc)return;
+  tc.innerHTML=text.split('').map(c=>`<div class="s-char">${c}</div>`).join('');
+  pc.innerHTML=pattern.split('').map(c=>`<div class="s-char pattern">${c}</div>`).join('');
+}
+async function runStringMatch(){
+  if(strMatchTimer){clearInterval(strMatchTimer);strMatchTimer=null}
+  const text=document.getElementById('strText').value;
+  const pattern=document.getElementById('strPattern').value;
+  const algo=document.getElementById('strAlgo').value;
+  renderStringChars();
+  const tc=document.getElementById('textChars').children;
+  const pc=document.getElementById('patternChars').children;
+  const info=document.getElementById('strInfo');
+  const results=[];let comparisons=0;
+  const steps=[];
+  for(let i=0;i<=text.length-pattern.length;i++){
+    let match=true;
+    for(let j=0;j<pattern.length;j++){
+      steps.push({i,j,type:'compare'});comparisons++;
+      if(text[i+j]!==pattern[j]){match=false;steps.push({i,j,type:'mismatch'});break}
+      steps.push({i,j,type:'match'});
+    }
+    if(match){steps.push({i,type:'found'});results.push(i)}
+  }
+  document.getElementById('strResults').innerHTML='';
+  let si=0;
+  const run=setInterval(async()=>{
+    if(si>=steps.length){clearInterval(strMatchTimer);
+      document.getElementById('strResults').innerHTML=`<span class="badge badge-green">Matches: ${results.length}</span><span class="badge badge-blue">Comparisons: ${comparisons}</span>${results.map(r=>`<span class="badge badge-teal">Found at ${r}</span>`).join('')}`;
+      info.innerHTML=results.length?`<span style="color:var(--green);font-weight:700">✅ Pattern found at ${results.length} position(s): ${results.join(', ')}</span>`:`<span style="color:var(--red);font-weight:700">❌ Pattern not found</span>`;
+      return}
+    const step=steps[si++];
+    Array.from(tc).forEach((c,idx)=>{c.className='s-char';if(idx>=step.i&&idx<step.i+pattern.length){if(step.type==='compare'&&idx===step.i+step.j)c.className='s-char comparing';else if(step.type==='match'&&idx===step.i+step.j)c.className='s-char matched';else if(step.type==='mismatch'&&idx===step.i+step.j)c.className='s-char mismatch';else if(step.type==='found')c.className='s-char matched'}});
+    if(step.type==='compare')info.innerHTML=`Comparing text[${step.i+step.j}]='${text[step.i+step.j]}' with pattern[${step.j}]='${pattern[step.j]}'`;
+    else if(step.type==='found')info.innerHTML=`<span style="color:var(--green);font-weight:700">✅ Match found at index ${step.i}!</span>`;
+  },180);
+  strMatchTimer=run;
+}
+function resetStringMatch(){if(strMatchTimer){clearInterval(strMatchTimer);strMatchTimer=null}renderStringChars();document.getElementById('strInfo').innerHTML='<span style="color:var(--text3)">Press Run to start visualization</span>';document.getElementById('strResults').innerHTML=''}
+
+// ===== QUIZ ENGINE =====
+const quizBank=[
+  {q:"What is the time complexity of Binary Search?",opts:["O(n)","O(log n)","O(n log n)","O(1)"],ans:1,exp:"Binary Search halves the search space each step → O(log n)",topic:"Arrays",diff:"easy"},
+  {q:"Which data structure uses LIFO order?",opts:["Queue","Stack","Heap","Tree"],ans:1,exp:"Stack follows Last-In-First-Out (LIFO) order",topic:"Arrays",diff:"easy"},
+  {q:"What is the worst-case time complexity of QuickSort?",opts:["O(n log n)","O(n²)","O(n)","O(log n)"],ans:1,exp:"QuickSort degrades to O(n²) when pivot is always min/max",topic:"Arrays",diff:"medium"},
+  {q:"Which traversal visits root FIRST?",opts:["Inorder","Postorder","Preorder","Level Order"],ans:2,exp:"Preorder: Root → Left → Right",topic:"Trees",diff:"easy"},
+  {q:"DFS uses which data structure?",opts:["Queue","Stack","Heap","Array"],ans:1,exp:"DFS uses a Stack (or recursive call stack)",topic:"Graphs",diff:"easy"},
+  {q:"What does BFS guarantee?",opts:["Shortest path in weighted graphs","Shortest path in unweighted graphs","Minimum spanning tree","Topological order"],ans:1,exp:"BFS guarantees shortest path (fewest edges) in unweighted graphs",topic:"Graphs",diff:"easy"},
+  {q:"Fibonacci with memoization is:",opts:["O(2ⁿ)","O(n²)","O(n)","O(log n)"],ans:2,exp:"Memoization stores each subproblem once → O(n) time and space",topic:"DP",diff:"medium"},
+  {q:"KMP algorithm preprocesses:",opts:["The text string","The pattern string","Both","Neither"],ans:1,exp:"KMP builds a failure function from the PATTERN to skip re-comparisons",topic:"Strings",diff:"medium"},
+  {q:"Which sorting algorithm has O(n log n) worst case?",opts:["QuickSort","BubbleSort","InsertionSort","MergeSort"],ans:3,exp:"MergeSort always divides and merges → O(n log n) in all cases",topic:"Arrays",diff:"easy"},
+  {q:"In a BST, inorder traversal gives:",opts:["Random order","Descending order","Ascending order","Level order"],ans:2,exp:"BST inorder = Left → Root → Right = ascending sorted order",topic:"Trees",diff:"easy"},
+  {q:"Dijkstra's algorithm uses:",opts:["Stack","Min-Heap","Max-Heap","Queue"],ans:1,exp:"Dijkstra uses a min-priority queue to pick the unvisited node with smallest distance",topic:"Graphs",diff:"medium"},
+  {q:"LCS of 'ABCBDAB' and 'BDCAB' has length:",opts:["3","4","5","6"],ans:1,exp:"LCS = 'BCAB' or 'BDAB' with length 4",topic:"DP",diff:"hard"},
+  {q:"AVL tree maintains balance factor in range:",opts:["0 to 2","-1 to 1","-2 to 2","0 to 1"],ans:1,exp:"AVL tree keeps |balance factor| ≤ 1 at every node",topic:"Trees",diff:"medium"},
+  {q:"Z-algorithm finds all occurrences in:",opts:["O(n²)","O(n+m)","O(nm)","O(m log n)"],ans:1,exp:"Z-algorithm builds Z-array in O(n+m) linear time",topic:"Strings",diff:"hard"},
+  {q:"Prim's algorithm builds:",opts:["Shortest path tree","Minimum spanning tree","Maximum flow","BFS tree"],ans:1,exp:"Prim's greedily adds minimum weight edges to build an MST",topic:"Graphs",diff:"medium"},
+];
+let selectedTopic='All';
+function renderQuizHome(){
+  showPage('quizHome');
+  const topics=['All','Arrays','Trees','Graphs','DP','Strings'];
+  document.getElementById('quizTopics').innerHTML=topics.map(t=>`<div class="feat-card ${selectedTopic===t?'':''}${t}" onclick="selectQuizTopic('${t}',this)" style="${selectedTopic===t?'border:2px solid var(--blue);background:var(--blue-l)':''}"><div class="feat-icon">${{All:'🎯',Arrays:'📊',Trees:'🌳',Graphs:'🕸️',DP:'🧮',Strings:'🔍'}[t]}</div><div class="feat-name" style="font-size:14px">${t}</div><div class="feat-desc">${quizBank.filter(q=>t==='All'||q.topic===t).length} questions</div></div>`).join('');
+}
+function selectQuizTopic(t,el){selectedTopic=t;renderQuizHome()}
+function setDifficulty(d){quizDifficulty=d;document.querySelectorAll('[id^=diff-]').forEach(b=>b.classList.remove('active'));document.getElementById('diff-'+d).classList.add('active')}
+function startQuiz(){
+  let pool=quizBank.filter(q=>quizDifficulty==='easy'||q.diff===quizDifficulty||quizDifficulty==='medium');
+  if(selectedTopic!=='All')pool=pool.filter(q=>q.topic===selectedTopic);
+  quizQuestions=pool.sort(()=>Math.random()-.5).slice(0,10);
+  quizCurrent=0;quizScore=0;quizAnswered=false;
+  showPage('quizActive');
+  document.getElementById('quizHome').style.display='none';
+  document.getElementById('quizActive').style.display='block';
+  document.getElementById('quizResult').style.display='none';
+  loadQuestion();
+}
+function loadQuestion(){
+  if(quizCurrent>=quizQuestions.length){showResult();return}
+  const q=quizQuestions[quizCurrent];
+  quizAnswered=false;quizTimeLeft=30;
+  document.getElementById('qNum').textContent=quizCurrent+1;
+  document.getElementById('quizProgress').style.width=((quizCurrent/10)*100)+'%';
+  document.getElementById('quizTopicBadge').textContent=q.topic;
+  document.getElementById('quizDiffBadge').textContent=q.diff;
+  document.getElementById('quizDiffBadge').className='badge badge-'+(q.diff==='easy'?'green':q.diff==='hard'?'red':'amber');
+  document.getElementById('quizQuestion').textContent=q.q;
+  document.getElementById('quizOptions').innerHTML=q.opts.map((o,i)=>`<div class="quiz-option" onclick="selectAnswer(${i})" id="qopt${i}"><div class="opt-circle">${'ABCD'[i]}</div><span>${o}</span></div>`).join('');
+  document.getElementById('quizExplanation').style.display='none';
+  document.getElementById('nextBtn').style.display='none';
+  document.getElementById('skipBtn').style.display='';
+  if(quizTimer)clearInterval(quizTimer);
+  quizTimer=setInterval(()=>{
+    quizTimeLeft--;
+    document.getElementById('timerText').textContent=quizTimeLeft;
+    const offset=138*(1-quizTimeLeft/30);document.getElementById('timerCircle').style.strokeDashoffset=offset;
+    document.getElementById('timerCircle').style.stroke=quizTimeLeft<10?'var(--red)':'var(--blue)';
+    if(quizTimeLeft<=0){clearInterval(quizTimer);if(!quizAnswered)skipQuestion()}
+  },1000);
+}
+function selectAnswer(idx){
+  if(quizAnswered)return;quizAnswered=true;clearInterval(quizTimer);
+  const q=quizQuestions[quizCurrent];const correct=q.ans;
+  document.querySelectorAll('.quiz-option').forEach((o,i)=>{
+    if(i===correct)o.className='quiz-option correct';
+    else if(i===idx&&i!==correct)o.className='quiz-option wrong';
+  });
+  if(idx===correct){quizScore++;document.getElementById('quizScore').textContent=quizScore}
+  document.getElementById('quizExplanation').style.display='block';
+  document.getElementById('quizExplanation').textContent='💡 '+q.exp;
+  document.getElementById('nextBtn').style.display='';
+  document.getElementById('skipBtn').style.display='none';
+}
+function nextQuestion(){quizCurrent++;loadQuestion()}
+function skipQuestion(){clearInterval(quizTimer);quizCurrent++;loadQuestion()}
+function showResult(){
+  document.getElementById('quizActive').style.display='none';
+  document.getElementById('quizResult').style.display='block';
+  const pct=Math.round((quizScore/quizQuestions.length)*100);
+  document.getElementById('resultEmoji').textContent=pct>=80?'🎉':pct>=60?'😊':'📚';
+  document.getElementById('resultTitle').textContent=pct>=80?'Excellent!':pct>=60?'Good job!':'Keep practicing!';
+  document.getElementById('resultSub').textContent=`You scored ${quizScore}/${quizQuestions.length} (${pct}%)`;
+  document.getElementById('res-score').textContent=pct+'%';
+  document.getElementById('res-correct').textContent=`${quizScore}/${quizQuestions.length}`;
+  document.getElementById('res-xp').textContent=`+${quizScore*30}`;
+  showNotif(`Quiz done! ${pct}% — +${quizScore*30} XP earned 🎉`);
+}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  const topics=[['Arrays',82,'bar-blue'],['Trees',65,'bar-purple'],['Graphs',58,'bar-teal'],['DP',71,'bar-green'],['Strings',45,'bar-amber'],['Sorting',90,'bar-blue']];
+  const tb=document.getElementById('topicBars');if(!tb)return;
+  tb.innerHTML=topics.map(([name,pct,cls])=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span style="font-weight:500">${name}</span><span style="color:var(--text3)">${pct}%</span></div><div class="progress-wrap"><div class="progress-bar ${cls}" style="width:${pct}%"></div></div></div>`).join('');
+  const ra=document.getElementById('recentActivity');if(!ra)return;
+  const activities=[['🔥','Completed Merge Sort Viz','2h ago','badge-blue'],['✅','Quiz: Graphs — 9/10','5h ago','badge-green'],['🌳','Inserted AVL nodes','Yesterday','badge-purple'],['🔍','String: KMP Match','2 days ago','badge-teal']];
+  ra.innerHTML=activities.map(([icon,text,time,badge])=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)"><span style="font-size:16px">${icon}</span><div style="flex:1"><div style="font-size:13px;font-weight:500">${text}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${time}</div></div></div>`).join('');
+  const ci=document.getElementById('continueItems');if(!ci)return;
+  ci.innerHTML=[['📊','Heap Sort','Sorting Visualizers','68%','bar-blue'],['🧮','Matrix Chain Mult','DP Solver','34%','bar-amber'],['🕸️','A* Algorithm','Graph Visualizer','20%','bar-teal']].map(([icon,name,cat,pct,cls])=>`<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg3);border-radius:var(--radius);margin-bottom:8px;cursor:pointer" onclick="navigate('${cat.includes('Sort')?'sorting':cat.includes('DP')?'dp':'graph'}')"><span style="font-size:20px">${icon}</span><div style="flex:1"><div style="font-size:13px;font-weight:600">${name}</div><div style="font-size:11px;color:var(--text3)">${cat}</div><div class="progress-wrap" style="margin-top:5px;height:5px"><div class="progress-bar ${cls}" style="width:${pct}"></div></div></div><span style="font-size:12px;color:var(--text3)">${pct}</span></div>`).join('');
+  renderAchievements('achGrid');
+}
+function renderAchievements(id){
+  const ach=[['🔥','Streak 7','unlocked'],['⭐','Level 10','unlocked'],['🧠','Quiz Master','unlocked'],['🌳','Tree Expert','unlocked'],['🔍','KMP King','locked'],['🏆','Top 50','locked'],['💎','100 Solved','unlocked'],['⚡','Speed Coder','locked']];
+  const el=document.getElementById(id);if(!el)return;
+  el.innerHTML=ach.map(([icon,name,status])=>`<div class="ach-item ${status}" title="${name}"><div class="ach-icon">${icon}</div><div class="ach-name">${name}</div></div>`).join('');
+}
+
+// ===== LEADERBOARD =====
+function renderLeaderboard(){
+  const users=[{rank:1,name:'Priya Patel',xp:8420,badge:'🥇'},{rank:2,name:'Rahul Kumar',xp:7880,badge:'🥈'},{rank:3,name:'Ananya S.',xp:7340,badge:'🥉'},{rank:4,name:'Aditya M.',xp:6920,badge:'⭐'},{rank:5,name:'Sneha R.',xp:6540,badge:'⭐'},{rank:6,name:'Vikram T.',xp:6100,badge:'⭐'},{rank:7,name:'Arjun Sharma',xp:5840,badge:'📍'}];
+  document.getElementById('lbList').innerHTML=users.map(u=>`<div class="lb-row"><div class="lb-rank">${u.badge}</div><div class="avatar" style="width:36px;height:36px;font-size:12px">${u.name.slice(0,2).toUpperCase()}</div><div style="flex:1"><div style="font-size:14px;font-weight:600;${u.name==='Arjun Sharma'?'color:var(--blue)':''}">${u.name}${u.name==='Arjun Sharma'?' (You)':''}</div><div style="font-size:12px;color:var(--text3)">#${u.rank}</div></div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--blue)">${u.xp.toLocaleString()} XP</div></div>`).join('');
+  document.getElementById('weekChallenges').innerHTML=[['⚡','Daily Streak Master','Active','badge-green'],['🧠','Quiz Champion','Active','badge-blue'],['🔍','String Specialist','Ends Sunday','badge-amber']].map(([i,n,s,b])=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:18px">${i}</span><div style="flex:1"><div style="font-size:13px;font-weight:600">${n}</div></div><span class="badge ${b}" style="font-size:11px">${s}</span></div>`).join('');
+}
+
+// ===== PROFILE =====
+function renderProfile(){
+  const skills=[['Arrays',88,'bar-blue'],['Trees',72,'bar-purple'],['Graphs',64,'bar-teal'],['DP',78,'bar-green'],['Strings',55,'bar-amber'],['Algorithms',82,'bar-blue']];
+  document.getElementById('skillBreakdown').innerHTML=skills.map(([n,p,c])=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span style="font-weight:500">${n}</span><span class="${p>=75?'pos':p>=60?'':'neg'}" style="font-weight:600">${p}%</span></div><div class="progress-wrap"><div class="progress-bar ${c}" style="width:${p}%"></div></div></div>`).join('');
+  renderAchievements('profileAch');
+}
+
+// ===== PROGRESS =====
+function renderProgress(){
+  const hm=document.getElementById('heatmap');if(!hm)return;
+  hm.innerHTML=Array(52*7).fill(0).map(()=>`<div class="hm-cell hm-${Math.random()<.3?0:Math.floor(Math.random()*4)+1}"></div>`).join('');
+  const topics=[['Arrays',82,'bar-blue'],['Sorting',90,'bar-teal'],['Trees',65,'bar-purple'],['Graphs',58,'bar-green'],['DP',71,'bar-amber'],['Strings',45,'bar-blue']];
+  document.getElementById('progressTopics').innerHTML=topics.map(([n,p,c])=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span style="font-weight:500">${n}</span><span style="color:var(--text3);font-weight:500">${p}% complete</span></div><div class="progress-wrap"><div class="progress-bar ${c}" style="width:${p}%"></div></div></div>`).join('');
+  document.getElementById('weakStrong').innerHTML=`<div style="margin-bottom:12px"><div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">💪 Strong Topics</div>${['Sorting (90%)','Arrays (82%)','DP (71%)'].map(t=>`<div style="padding:7px 12px;background:#f0fdf4;border-radius:7px;margin-bottom:6px;font-size:13px;color:var(--green);font-weight:500">${t}</div>`).join('')}</div><div><div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">📚 Needs Work</div>${['Strings (45%)','Graphs (58%)','Trees (65%)'].map(t=>`<div style="padding:7px 12px;background:#fef2f2;border-radius:7px;margin-bottom:6px;font-size:13px;color:var(--red);font-weight:500">${t}</div>`).join('')}</div>`;
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
+  const scores=[72,78,80,75,85,82,87,90];
+  const pb=document.getElementById('perfBars');
+  pb.innerHTML=scores.map((s,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="font-size:11px;font-weight:600;color:var(--blue)">${s}%</div><div style="flex:1;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--blue),var(--purple));min-height:8px;transition:.5s" style="height:${s}%"></div></div>`).join('');
+  document.getElementById('perfLabels').innerHTML=months.map(m=>`<span>${m}</span>`).join('');
+  setTimeout(()=>{const bars=pb.querySelectorAll('div>div:last-child');bars.forEach((b,i)=>{b.style.height=(scores[i]/100*100)+'px'})},100);
+}
+
+// ===== INIT =====
+generateSortArray();
+updateSortComplexity();
+renderDashboard();
+
+// Navigation highlight fix
+document.querySelectorAll('.nav-item').forEach(item=>{
+  if(item.getAttribute('onclick')==="navigate('landing')")item.classList.add('active');
+});
+</script>
+</body>
+</html>
